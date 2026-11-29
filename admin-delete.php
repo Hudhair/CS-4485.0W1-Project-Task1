@@ -16,7 +16,7 @@
   	$table = $_POST['table'];
         $id = $_POST['object-id'];
 
-        if ($table = "Paintings") {
+        if ($table == "Paintings") {
  		$stmt = $pdo->prepare("DELETE FROM paintings WHERE PaintingID = :id");
     			$stmt->execute([
       				':id' => $id,
@@ -28,7 +28,7 @@
        	 		echo "No record found with that ID.";
     		}
         }
-        else if ($table = "Artists") {
+        else if ($table == "Artists") {
  		$stmt = $pdo->prepare("DELETE FROM artists WHERE ArtistID = :id");
     			$stmt->execute([
       				':id' => $id,
