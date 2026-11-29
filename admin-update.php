@@ -1,4 +1,7 @@
-<?php //admin-update.php
+<?php
+require_once __DIR__ . '/auth-guard.php';
+gallery_require_admin();
+ //admin-update.php
   require_once 'config.php';
 
   try
@@ -71,7 +74,7 @@
 
 <body>
 <main class="ui container">
-  <div class="ui secondary segment"><h1>Art Gallery - Admin Update Records</h1></div>
+  <div class="ui secondary segment"><h1>Art Gallery - Admin Update Records</h1><?php require_once __DIR__ . "/header.php"; gallery_nav(); ?></div>
    <div class="ui segment">
     <div class="form-box">
     <h3>Update an Artist</h3>

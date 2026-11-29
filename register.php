@@ -2,7 +2,7 @@
 <html>
 <head>
     <meta charset="utf-8"/>  
-    <title>Registration Page</title>    
+    <title>Art Gallery - Register</title>    
     <link rel="stylesheet" href="login.css">
 
 </head>
@@ -27,7 +27,7 @@
     <input type="password" name="password" id="password" placeholder="Password" />
 
     <button type="submit" name="admin" value="0"><i class="fa fa-reply fa-fw"></i>Register as Visitor</button>
-    <button type="submit" name="admin" value="1"><i class="fa fa-reply fa-fw"></i>Register as Admin</button>
+
 </form>
 <form action="login.php" name="back">
     <button type="submit">Go Back to Login</button>

@@ -1,5 +1,9 @@
 
 <?php
+require_once __DIR__ . '/auth-guard.php';
+gallery_require_login();
+if ($_SERVER['REQUEST_METHOD'] === 'POST') { gallery_require_admin(); }
+
 
 // SECTION 1: DATABASE CONNECTION
 
@@ -262,7 +266,7 @@ function escapeHTML($value) {
          Form for entering and adding a new subject
          ===================================================== -->
 
-    <div class="ui segment">
+    <?php if (gallery_is_admin()): ?><div class="ui segment">
         <h3 class="ui header">Add a Subject</h3>
 
         <?php if ($error !== ""): ?>
@@ -297,7 +301,7 @@ function escapeHTML($value) {
                 Add Subject
             </button>
         </form>
-    </div>
+    </div><?php endif; ?>
 
 
     <div class="ui stackable grid">
@@ -445,7 +449,7 @@ function escapeHTML($value) {
                          Confirm before deleting the subject
                          ===================================== -->
 
-                    <h4 class="ui header">Delete Subject</h4>
+                    <?php if (gallery_is_admin()): ?><h4 class="ui header">Delete Subject</h4>
 
                     <form
                         method="post"
@@ -466,7 +470,7 @@ function escapeHTML($value) {
                         <button class="ui red button" type="submit">
                             Delete <?= escapeHTML($selectedSubject) ?>
                         </button>
-                    </form>
+                    </form><?php endif; ?>
 
                 <?php else: ?>
 

@@ -1,4 +1,8 @@
 <?php
+require_once __DIR__ . '/auth-guard.php';
+gallery_require_login();
+if ($_SERVER['REQUEST_METHOD'] === 'POST' || isset($_GET['delete']) || isset($_GET['create']) || isset($_GET['edit']) || isset($_GET['add'])) { gallery_require_admin(); }
+
   require_once('header.php');
 
   require_once('config.php');
@@ -92,8 +96,7 @@
     }
    
     print_artist($row);
-    artist_edit_form($row);
-    form_delete_artist($row);
+    if (gallery_is_admin()) { artist_edit_form($row); form_delete_artist($row); }
   }
 
 artist_add();
@@ -111,7 +114,7 @@ if (isset($_GET['id']) ) {
 <head>
    <meta charset="utf-8">
    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-   <title>Art Gallerry - Artists</title>
+   <title>Art Gallery - Artists</title>
    <link href="semantic/semantic.css" rel="stylesheet"> 
 </head>
 <body>
@@ -120,7 +123,7 @@ if (isset($_GET['id']) ) {
       <div class="ui segment">
          <div class="ui segment">
 	   <?php require_once('artist-fetch.php'); ?>
-           <?php artist_add_form(); artist_fetch_button();?>
+           <?php if (gallery_is_admin()) artist_add_form(); artist_fetch_button();?>
          </div>
          <div class="ui grid">
            <div class="four wide column">

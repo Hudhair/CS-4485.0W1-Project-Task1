@@ -1,4 +1,8 @@
 <?php
+require_once __DIR__ . '/auth-guard.php';
+gallery_require_login();
+if ($_SERVER['REQUEST_METHOD'] === 'POST') { gallery_require_admin(); }
+
 
 require_once('config.php');
 
@@ -299,7 +303,7 @@ function outputEraDetails() {
             echo htmlspecialchars($row['EraYears']);
             echo '</p>';
 
-            echo '<form method="post"
+            if (gallery_is_admin()) { echo '<form method="post"
                   onsubmit="return confirm(\'Are you sure you want to delete this era?\');">';
 
             echo '<input type="hidden"
@@ -316,7 +320,7 @@ function outputEraDetails() {
                   class="ui red button"
                   value="Delete Era">';
 
-            echo '</form>';
+            echo '</form>'; }
 
             echo '</div>';
          }
@@ -389,6 +393,7 @@ function outputEraDetails() {
    <div class="ui secondary segment">
 
       <h1>Art Gallery - Eras</h1>
+      <?php require_once __DIR__ . "/header.php"; gallery_nav(); ?>
 
    </div>
 
@@ -522,7 +527,7 @@ function outputEraDetails() {
 
    <!-- Add Era -->
 
-   <div class="ui segment">
+   <?php if (gallery_is_admin()): ?><div class="ui segment">
 
       <h3>Add Era</h3>
 
@@ -563,7 +568,7 @@ function outputEraDetails() {
 
       </form>
 
-   </div>
+   </div><?php endif; ?>
 
 
 </main>

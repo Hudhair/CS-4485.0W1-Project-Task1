@@ -1,5 +1,9 @@
-<?php 
-session_start();
+<?php
+require_once __DIR__ . '/auth-guard.php';
+gallery_require_login();
+if ($_SERVER['REQUEST_METHOD'] === 'POST') { gallery_require_admin(); }
+ 
+if (session_status() !== PHP_SESSION_ACTIVE) session_start();
 require_once('config.php'); 
 
 /*
@@ -188,12 +192,12 @@ function outputSinglePainting($row) {
    echo '</div>';  // end class=content
    echo '</div>';  // end class=item
   $r0 = htmlspecialchars($row['PaintingID']);
-    echo <<<_END
+    if (gallery_is_admin()) { echo <<<_END
   <form action='art-painting-subjects.php' method='post'>
   <input type='hidden' name='delete' value='yes'>
   <input type='hidden' name='id' value='$r0'>
   <input type='submit' value='DELETE RECORD'></form>
-_END;
+_END; }
 }
 
 function sanitize_post_value($pdo, $var)
@@ -207,25 +211,25 @@ function sanitize_post_value($pdo, $var)
 <head>
    <meta charset="utf-8">
    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-   <title>Chapter 14</title>
+   <title>Art Gallery - Painting Subjects</title>
    <link href="semantic/semantic.css" rel="stylesheet"> 
 </head>
 <body>
+<div class="ui container" style="padding-top:20px">
+  <?php require_once __DIR__ . "/header.php"; add_header("Painting Subjects"); ?>
+</div>
   <?php
-     echo <<<_END
+     if (gallery_is_admin()) { echo <<<_END
      <form action="art-painting-subjects.php" method="post"><pre>
        <label for="paintingName">INSERT A NEW LINK BETWEEN A PAINTING AND A SUBJECT</label>
        Painting Name    <input type="text" name="painting" required>
        Subject Name     <input type="text" name="subject" required>
                       <input type="submit" value="ADD RECORD">
      </pre></form>
-   _END; ?>
+   _END; } ?>
    <?php deletePaintingSubject(); ?>
    <?php addPaintingSubject(); ?>
    <main class="ui container">
-      <div class="ui secondary segment">
-         <?php echo '<h1>Welcome to the Art Gallery, Subject-Paintings section' . $_SESSION['forename'] . ' ' . $_SESSION['surname'] . '</h1>'; ?>
-      </div>
       <div class="ui segment">
          <div class="ui grid">
            <div class="four wide column">

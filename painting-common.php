@@ -1,6 +1,7 @@
 <?php
 // helper for Paintings to add/delete/edit/view
 require_once __DIR__ . '/config.php';
+require_once __DIR__ . '/auth-guard.php';
 if (session_status() !== PHP_SESSION_ACTIVE) session_start();
 if (empty($_SESSION['paintings_csrf'])) $_SESSION['paintings_csrf'] = bin2hex(random_bytes(32));
 function painting_h($value) {
@@ -123,6 +124,7 @@ function painting_choices($db) {
     return [$artists, $galleries, $shapes];
 }
 function painting_save($db, $post, $isNew) {
+    gallery_require_admin();
     $fields = painting_fields($db, $post, $isNew);
     $target = null;
     if (!$isNew) {
@@ -232,7 +234,7 @@ function painting_form($db, $record, $edit, $id, $post = []) {
     <?php endforeach; ?>
     <div class="field"><label for="image">Optional JPEG image upload (max 5 MB)</label>
     <input type="file" id="image" name="image" accept="image/jpeg,.jpg,.jpeg">
-    <small>To use a Lab 14 image, enter its existing filename without .jpg. New uploads must use an unused filename.</small></div>
+    <small>New uploads must use an unused filename.</small></div>
     <button type="submit" class="ui primary button"><?= $edit ? 'Save Changes' : 'Add Painting' ?></button>
     <a class="ui button" href="<?= $edit ? painting_url($id) : 'paintings.php' ?>">Cancel</a>
     </form>

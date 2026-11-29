@@ -1,5 +1,8 @@
 
 <?php
+require_once __DIR__ . '/auth-guard.php';
+gallery_require_admin();
+
 require_once('config.php');
 
 $pdo = new PDO(DBCONNSTRING, DBUSER, DBPASS);
@@ -61,8 +64,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['confirm_delete'])) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Delete Gallery</title>
+    <title>Art Gallery - Delete Gallery</title>
 
+    <link rel="stylesheet" href="semantic/semantic.css">
     <style>
         body {
             font-family: Arial, sans-serif;
@@ -113,11 +117,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['confirm_delete'])) {
             color: #145a8d;
         }
     </style>
+<?php require_once __DIR__ . "/header.php"; ?>
 </head>
 
 <body>
 <main>
-    <h1>Delete Gallery</h1>
+<div class="ui secondary segment">
+        <h1>Art Gallery - Delete Gallery</h1>
+        <?php gallery_nav(); ?>
+    </div>
 
     <section class="panel">
         <?php if ($message !== ''): ?>

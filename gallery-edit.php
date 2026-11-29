@@ -1,5 +1,8 @@
 
 <?php
+require_once __DIR__ . '/auth-guard.php';
+gallery_require_admin();
+
 require_once('config.php');
 
 $pdo = new PDO(DBCONNSTRING, DBUSER, DBPASS);
@@ -104,8 +107,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Edit Gallery</title>
+    <title>Art Gallery - Edit Gallery</title>
 
+    <link rel="stylesheet" href="semantic/semantic.css">
     <style>
         body {
             font-family: Arial, sans-serif;
@@ -168,11 +172,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             color: #a12622;
         }
     </style>
+<?php require_once __DIR__ . "/header.php"; ?>
 </head>
 
 <body>
 <main>
-    <h1>Edit Gallery</h1>
+<div class="ui secondary segment">
+        <h1>Art Gallery - Edit Gallery</h1>
+        <?php gallery_nav(); ?>
+    </div>
     <p>Gallery ID: <?php echo htmlspecialchars((string)$id); ?></p>
 
     <section class="panel">
