@@ -108,8 +108,17 @@ function delete_genre() {
   $sql_statement = sprintf('delete from genres where GenreID=%s;',$id);
   $result = sql_execute($sql_statement);
 
-  $sql_statement = sprintf('update paintinggenres set GenreID = null where GenreID = %s;', $genre_id);
+  $sql_statement = sprintf('update paintinggenres set GenreID = null where GenreID = %s;', $id);
   sql_execute($sql_statement);
+
+  parse_str($_SERVER['QUERY_STRING'], $q);
+  $q['delete'] = NULL;
+  
+  $goto = $_SERVER['SCRIPT_NAME'] . '?id='.$id;
+
+
+  header('Location: '.$goto);
+  
 }
 
  add_genre();
