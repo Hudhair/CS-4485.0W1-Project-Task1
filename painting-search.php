@@ -1,5 +1,7 @@
 <?php
 // return paintings whose titles start with what the user typed
+require_once __DIR__ . '/auth-guard.php';
+gallery_require_login();
 require_once __DIR__ . '/painting-common.php';
 header('Content-Type: application/json; charset=utf-8');
 

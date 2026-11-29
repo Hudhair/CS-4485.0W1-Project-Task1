@@ -22,7 +22,7 @@
 <html>
 <head>
     <meta charset="utf-8"/>  
-    <title>Login Page</title>    
+    <title>Art Gallery - Login</title>    
     <link rel="stylesheet" href="login.css">
 
 </head>

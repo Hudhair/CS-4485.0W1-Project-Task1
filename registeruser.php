@@ -22,7 +22,7 @@
   	$username = $_POST['username'];
   	$password = $_POST['password'];
   	$hash     = password_hash($password, PASSWORD_DEFAULT);
-  	$admin = $_POST['admin'];
+  	$admin = 0; // Never trust client-submitted administrator role.
 	
         add_user($pdo, $forename, $surname, $username, $hash, $admin);	
   }

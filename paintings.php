@@ -1,4 +1,7 @@
 <?php
+require_once __DIR__ . '/auth-guard.php';
+gallery_require_login();
+
 require_once __DIR__ . '/painting-common.php';
 $db = painting_db();
 $id = painting_id();
@@ -82,7 +85,7 @@ painting_header('Paintings');
           <div class="four wide field"><button class="ui primary fluid button" type="submit">Apply Sort</button></div>
         </div>
       </form>
-      <a class="ui button" href="painting-add.php">Add a Painting</a>
+      <?php if (gallery_is_admin()): ?><a class="ui button" href="painting-add.php">Add a Painting</a><?php endif; ?>
     </div>
     <div class="four wide column">
       <div class="ui small statistic">
@@ -179,14 +182,14 @@ painting_header('Paintings');
         <p><small><?= painting_h($selected['CopyrightText']) ?></small></p>
         <?php endif; ?>
         <div class="ui divider"></div>
-        <a class="ui primary button" href="painting-edit.php?id=<?= (int)$id ?>">Edit Painting</a>
-        <a class="ui red button" href="painting-delete.php?id=<?= (int)$id ?>">Delete Painting</a>
+        <?php if (gallery_is_admin()): ?><a class="ui primary button" href="painting-edit.php?id=<?= (int)$id ?>">Edit Painting</a>
+        <a class="ui red button" href="painting-delete.php?id=<?= (int)$id ?>">Delete Painting</a><?php endif; ?>
         <p><small>Deletion is blocked while painting genre or painting-subject references exist.</small></p>
       </div>
       <?php elseif ($id !== null): ?>
       <div class="ui warning message">Painting #<?= (int)$id ?> does not exist.</div>
       <?php else: ?>
-      <div class="ui segment"><h2 class="ui header">Select a painting</h2><p>Choose a painting on the left to view its artwork details, edit or delete it, or use Add a Painting.</p></div>
+      <div class="ui segment"><h2 class="ui header">Select a painting</h2><p>Choose a painting on the left to view its artwork details.</p></div>
       <?php endif; ?>
     </section>
   </div>

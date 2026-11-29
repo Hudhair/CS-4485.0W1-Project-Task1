@@ -1,4 +1,7 @@
 <?php
+require_once __DIR__ . '/auth-guard.php';
+gallery_require_admin();
+
 require_once __DIR__ . '/painting-common.php';
 $db = painting_db();
 $error = '';

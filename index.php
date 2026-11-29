@@ -1,5 +1,8 @@
 
 <?php
+require_once __DIR__ . '/auth-guard.php';
+gallery_require_login();
+
 // Connect to the art database
 require_once 'config.php';
 
@@ -52,34 +55,36 @@ foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $painting) {
   <div class="top-bar clearfix" style="overflow: hidden;">
     <a href="login.php" class="ui primary right floated button">Log Out</a>
   </div>
-  <div class="ui secondary segment"><h1>Art Gallery - Home</h1></div>
+  <div class="ui secondary segment"><h1>Art Gallery - Home</h1>
+
+</div>
   <div class="ui segment">
     <h2 class="ui header">Browse the Art Gallery</h2>
-    <p>Select a section to view records and use the available add and delete features.</p>
+    <p>Select a section to browse the art gallery.<?php if (gallery_is_admin()): ?> As an administrator, you can also add, edit, and delete records.<?php endif; ?></p>
     <div class="ui four stackable cards">
       <a class="ui card" href="artist.php">
-        <div class="content"><div class="header">Artists</div><div class="description">View, add, and manage artist records.</div></div>
+        <div class="content"><div class="header">Artists</div><div class="description">View artist records<?php if (gallery_is_admin()): ?>, add artists, and manage records<?php endif; ?>.</div></div>
         <div class="extra content">Open Artists</div>
       </a>
       <a class="ui card" href="paintings.php">
-        <div class="content"><div class="header">Paintings</div><div class="description">Browse paintings, view details, add paintings, and delete eligible records.</div></div>
+        <div class="content"><div class="header">Paintings</div><div class="description">Browse paintings and view details<?php if (gallery_is_admin()): ?>, add paintings, and manage eligible records<?php endif; ?>.</div></div>
         <div class="extra content">Open Paintings</div>
       </a>
       <a class="ui card" href="genres.php">
-        <div class="content"><div class="header">Genres</div><div class="description">View, add, and manage genre records.</div></div>
+        <div class="content"><div class="header">Genres</div><div class="description">View genre records<?php if (gallery_is_admin()): ?>, add genres, and manage records<?php endif; ?>.</div></div>
         <div class="extra content">Open Genres</div>
       </a>
       <a class="ui card" href="galleries.php">
         <div class="content">
             <div class="header">Galleries</div>
-            <div class="description">View gallery details, add galleries, and manage gallery records.</div>
+            <div class="description">View gallery details<?php if (gallery_is_admin()): ?>, add galleries, and manage records<?php endif; ?>.</div>
         </div>
         <div class="extra content">Open Galleries</div>
       </a>
       <a class="ui card" href="eras.php">
         <div class="content">
             <div class="header">Eras</div>
-            <div class="description">View era details, add eras, and manage era records.</div>
+            <div class="description">View era details<?php if (gallery_is_admin()): ?>, add eras, and manage records<?php endif; ?>.</div>
         </div>
         <div class="extra content">Open Eras</div>
       </a>
@@ -87,7 +92,7 @@ foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $painting) {
         <div class="content">
           <div class="header">Subjects</div>
           <div class="description">
-            View subject details, add new subjects, and delete subjects.
+            View subject details<?php if (gallery_is_admin()): ?>, add and delete subjects<?php endif; ?>.
           </div>
         </div>
         <div class="extra content">Open Subjects</div>
@@ -96,7 +101,7 @@ foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $painting) {
         <div class="content">
           <div class="header">Painting-Genres</div>
           <div class="description">
-            View painting-genre details, add new links between paintings and genres, and delete painting-genre links.
+            View painting-genre details<?php if (gallery_is_admin()): ?>, add and delete painting-genre links<?php endif; ?>.
           </div>
         </div>
         <div class="extra content">Open Painting-Genres</div>
@@ -105,13 +110,26 @@ foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $painting) {
         <div class="content">
           <div class="header">Painting-Subjects</div>
           <div class="description">
-            View painting-subject details, add new links between paintings and subjects, and delete painting-subject links.
+            View painting-subject details<?php if (gallery_is_admin()): ?>, add and delete painting-subject links<?php endif; ?>.
           </div>
         </div>
         <div class="extra content">Open Painting-Subjects</div>
       </a>
     </div>
   </div>
+
+  <?php if (gallery_is_admin()): ?>
+  <!-- Administrator-only management shortcuts. Gallery navigation above is unchanged. -->
+  <div class="ui segment">
+    <h2 class="ui header">Administration</h2>
+    <p>Add, update, or delete database records.</p>
+    <div class="ui three stackable cards">
+      <a class="ui card" href="admin-add.php"><div class="content"><div class="header">Add Record</div><div class="description">Add a record to the database.</div></div></a>
+      <a class="ui card" href="admin-update.php"><div class="content"><div class="header">Update Record</div><div class="description">Update an existing database record.</div></div></a>
+      <a class="ui card" href="admin-delete.php"><div class="content"><div class="header">Delete Record</div><div class="description">Delete an eligible database record.</div></div></a>
+    </div>
+  </div>
+  <?php endif; ?>
 
   <!-- Featured paintings slideshow -->
   <?php if (count($featuredPaintings) > 0): ?>

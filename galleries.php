@@ -1,5 +1,8 @@
 
 <?php
+require_once __DIR__ . '/auth-guard.php';
+gallery_require_login();
+
 require_once('config.php');
 
 try {
@@ -43,8 +46,9 @@ try {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Art Galleries</title>
+    <title>Art Gallery - Galleries</title>
 
+    <link rel="stylesheet" href="semantic/semantic.css">
     <style>
         body {
             font-family: Arial, sans-serif;
@@ -159,11 +163,15 @@ try {
             }
         }
     </style>
+<?php require_once __DIR__ . "/header.php"; ?>
 </head>
 
 <body>
 <main>
-    <h1>Art Galleries</h1>
+<div class="ui secondary segment">
+        <h1>Art Gallery - Art Galleries</h1>
+        <?php gallery_nav(); ?>
+    </div>
 
     <?php if (isset($_GET['deleted']) && $_GET['deleted'] === '1'): ?>
         <div class="success-message">
@@ -171,7 +179,7 @@ try {
         </div>
     <?php endif; ?>
 
-    <a class="add-link" href="gallery-add.php">+ Add Gallery</a>
+    <?php if (gallery_is_admin()): ?><a class="add-link" href="gallery-add.php">+ Add Gallery</a><?php endif; ?>
 
     <div class="layout">
         <section class="panel">
@@ -203,7 +211,7 @@ try {
                                 ?>
                             </div>
 
-                            <div class="gallery-actions">
+                            <?php if (gallery_is_admin()): ?><div class="gallery-actions">
                                 <a href="gallery-edit.php?id=<?php echo (int) $gallery['GalleryID']; ?>">
                                     Edit
                                 </a>
@@ -214,7 +222,7 @@ try {
                                 >
                                     Delete
                                 </a>
-                            </div>
+                            </div><?php endif; ?>
                         </li>
                     <?php endforeach; ?>
                 </ul>
@@ -277,7 +285,7 @@ try {
                     <?php endif; ?>
                 </div>
 
-                <div class="gallery-actions">
+                <?php if (gallery_is_admin()): ?><div class="gallery-actions">
                     <a href="gallery-edit.php?id=<?php echo (int) $selectedGallery['GalleryID']; ?>">
                         Edit this gallery
                     </a>
@@ -288,7 +296,7 @@ try {
                     >
                         Delete this gallery
                     </a>
-                </div>
+                </div><?php endif; ?>
 
             <?php elseif (isset($_GET['id'])): ?>
                 <p>That gallery could not be found. Please select a gallery from the list.</p>

@@ -1,10 +1,17 @@
 <?php
+  require_once('auth-guard.php');
+  gallery_require_login();
   require_once("config.php");
   require_once('header.php');
   require_once('art-sql.php');
 
   require_once('genres-links.php');
-  require_once('genres-edit.php');
+  require_once('genre-edit.php');
+
+  // Server-side permission check, not just hidden buttons.
+  if (isset($_GET['add']) || isset($_GET['edit']) || isset($_GET['delete']) || $_SERVER['REQUEST_METHOD'] === 'POST') {
+    gallery_require_admin();
+  }
 
 
 /*
@@ -30,11 +37,6 @@ function print_genre() {
   $id = $_GET['id'];
   $row = sql_get_genre($id);
 
-  if (gettype($row) == 'boolean') {
-	echo sprintf('<p>Genre with id %s doesn\'t exist</p>', $id);
-	return;
-  }
-
   if (empty($row))
     return;
 
@@ -55,6 +57,7 @@ function print_genre() {
 
 
 function form_delete_genre() {
+  if (!gallery_is_admin()) return;
   $id = $_GET['id'];
   $sql_statement = sprintf('select * from Genres where GenreID=%s;',$id);
   $result = sql_execute($sql_statement);
@@ -70,6 +73,7 @@ function form_delete_genre() {
   }
 
 function form_add_genre() {
+  if (!gallery_is_admin()) return;
   $goto = $_SERVER['SCRIPT_NAME'] . '?';
   if (isset($_GET['id']) )
     $goto .= 'id='.$_GET['id'].'&';
@@ -90,6 +94,7 @@ function form_add_genre() {
 
 
 function add_genre() {
+  if (isset($_GET['add']) || (isset($_POST['GenreName']) && $_SERVER['REQUEST_METHOD'] === 'POST')) gallery_require_admin();
   
 // GenreName cannot be null
   if (!isset($_GET['add']) || !isset($_POST['GenreName']) || trim($_POST['GenreName']) == '') 
@@ -107,23 +112,40 @@ function add_genre() {
 }
 
 function delete_genre() {
-  if (!isset($_GET['delete']) || !isset($_GET['id']) )
-    return;
-  $id = $_GET['id'];
-  $sql_statement = sprintf('delete from genres where GenreID=%s;',$id);
-  $result = sql_execute($sql_statement);
+  if (!isset($_GET['delete'])) return;
+  gallery_require_admin();
 
-  $sql_statement = sprintf('update paintinggenres set GenreID = null where GenreID = %s;', $id);
-  sql_execute($sql_statement);
+  $id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT);
+  if (!$id || $id < 1) {
+    http_response_code(400);
+    exit('Invalid genre ID.');
+  }
 
-  parse_str($_SERVER['QUERY_STRING'], $q);
-  $q['delete'] = NULL;
-  
-  $goto = $_SERVER['SCRIPT_NAME'] . '?id='.$id;
-
-
-  header('Location: '.$goto);
-  
+  $db = sql_connect();
+  try {
+    $db->beginTransaction();
+    $exists = $db->prepare('SELECT GenreID FROM Genres WHERE GenreID = ? FOR UPDATE');
+    $exists->execute([$id]);
+    if (!$exists->fetchColumn()) {
+      throw new RuntimeException('Genre not found.');
+    }
+    $links = $db->prepare('SELECT COUNT(*) FROM PaintingGenres WHERE GenreID = ?');
+    $links->execute([$id]);
+    $count = (int) $links->fetchColumn();
+    if ($count > 0) {
+      throw new RuntimeException("Cannot delete genre: $count painting-genre relationship(s) exist. Remove the relationships first.");
+    }
+    $stmt = $db->prepare('DELETE FROM Genres WHERE GenreID = ?');
+    $stmt->execute([$id]);
+    if ($stmt->rowCount() !== 1) throw new RuntimeException('Genre could not be deleted.');
+    $db->commit();
+    header('Location: genres.php');
+    exit;
+  } catch (Throwable $e) {
+    if ($db->inTransaction()) $db->rollBack();
+    http_response_code(409);
+    exit(htmlspecialchars($e->getMessage(), ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') . ' <a href="genres.php">Back to genres</a>');
+  }
 }
 
  add_genre();
@@ -143,9 +165,11 @@ function delete_genre() {
    <main class="ui container">
 	<?php add_header('Genres'); ?>
       <div class="ui segment">
+         <?php if (gallery_is_admin()): ?>
          <div class="ui segment">
            <?php form_add_genre(); ?>
          </div>
+         <?php endif; ?>
          <div class="ui grid">
            <div class="four wide column">
               <div class="ui link list">
@@ -157,8 +181,10 @@ function delete_genre() {
                 <?php 
   if (isset($_GET['id']) ) {
     print_genre();
-    genre_edit_form(); 
-    form_delete_genre();
+    if (gallery_is_admin()) {
+      genre_edit_form();
+      form_delete_genre();
+    }
   }
  ?>
               </div>

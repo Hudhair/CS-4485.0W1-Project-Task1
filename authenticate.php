@@ -44,7 +44,7 @@
       	header("Location: index.php"); 
       }
       else {
-	header("Location: adminindex.php");
+	header("Location: index.php");
       }
       //echo "Please <a href='index.php'>click here</a> to proceed to the gallery.";
     }

@@ -1,4 +1,7 @@
-<?php //admin-delete.php
+<?php
+require_once __DIR__ . '/auth-guard.php';
+gallery_require_admin();
+ //admin-delete.php
   require_once 'config.php';
 
   try
@@ -16,7 +19,7 @@
   	$table = $_POST['table'];
         $id = $_POST['object-id'];
 
-        if ($table == "Paintings") {
+        if ($table = "Paintings") {
  		$stmt = $pdo->prepare("DELETE FROM paintings WHERE PaintingID = :id");
     			$stmt->execute([
       				':id' => $id,
@@ -28,7 +31,7 @@
        	 		echo "No record found with that ID.";
     		}
         }
-        else if ($table == "Artists") {
+        else if ($table = "Artists") {
  		$stmt = $pdo->prepare("DELETE FROM artists WHERE ArtistID = :id");
     			$stmt->execute([
       				':id' => $id,
@@ -56,7 +59,7 @@
 
 <body>
 <main class="ui container">
-  <div class="ui secondary segment"><h1>Art Gallery - Admin Deletion</h1></div>
+  <div class="ui secondary segment"><h1>Art Gallery - Admin Deletion</h1><?php require_once __DIR__ . "/header.php"; gallery_nav(); ?></div>
    <div class="ui segment">
     <form class="ui-form" method="POST" action="">
       <div class="form-box">
