@@ -30,6 +30,11 @@ function print_genre() {
   $id = $_GET['id'];
   $row = sql_get_genre($id);
 
+  if (gettype($row) == 'boolean') {
+	echo sprintf('<p>Genre with id %s doesn\'t exist</p>', $id);
+	return;
+  }
+
   if (empty($row))
     return;
 
